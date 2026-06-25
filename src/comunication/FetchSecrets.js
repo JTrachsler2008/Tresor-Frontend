@@ -12,11 +12,13 @@ const getApiUrl = () => {
     return `${protocol}://${host}${portPart}${path}`;
 };
 
+const authHeader = (token) => token ? {'Authorization': `Bearer ${token}`} : {};
+
 export const postSecret = async ({loginValues, content}) => {
     const API_URL = getApiUrl();
     const response = await fetch(`${API_URL}/secrets`, {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', ...authHeader(loginValues.token)},
         body: JSON.stringify({
             email: loginValues.email,
             encryptPassword: loginValues.password,
@@ -34,7 +36,7 @@ export const updateSecret = async ({secretId, loginValues, content}) => {
     const API_URL = getApiUrl();
     const response = await fetch(`${API_URL}/secrets/${secretId}`, {
         method: 'PUT',
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', ...authHeader(loginValues.token)},
         body: JSON.stringify({
             email: loginValues.email,
             encryptPassword: loginValues.password,
@@ -48,31 +50,29 @@ export const updateSecret = async ({secretId, loginValues, content}) => {
     return await response.json();
 };
 
-export const deleteSecret = async (secretId) => {
+export const deleteSecret = async (secretId, token) => {
     const API_URL = getApiUrl();
     const response = await fetch(`${API_URL}/secrets/${secretId}`, {
         method: 'DELETE',
-        headers: {'Content-Type': 'application/json'}
+        headers: {'Content-Type': 'application/json', ...authHeader(token)}
     });
     if (!response.ok) {
         throw new Error('Secret konnte nicht geloscht werden.');
     }
     return true;
 };
+
 export const getSecretsforUser = async (loginValues) => {
     const API_URL = getApiUrl();
     const response = await fetch(`${API_URL}/secrets/byemail`, {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', ...authHeader(loginValues.token)},
         body: JSON.stringify({
             email: loginValues.email,
             encryptPassword: loginValues.password
         })
     });
-    // 404 = keine Secrets vorhanden -> leere Liste zuruckgeben, kein Fehler
-    if (response.status === 404) {
-        return [];
-    }
+    if (response.status === 404) return [];
     if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         throw new Error(errorData.message || 'Secrets konnten nicht geladen werden.');
@@ -80,17 +80,13 @@ export const getSecretsforUser = async (loginValues) => {
     return await response.json();
 };
 
-export const getAllSecrets = async () => {
+export const getAllSecrets = async (token) => {
     const API_URL = getApiUrl();
     const response = await fetch(`${API_URL}/secrets`, {
         method: 'GET',
-        headers: {'Accept': 'application/json'}
+        headers: {'Accept': 'application/json', ...authHeader(token)}
     });
-    if (response.status === 404) {
-        return [];
-    }
-    if (!response.ok) {
-        throw new Error('Secrets konnten nicht geladen werden.');
-    }
+    if (response.status === 404) return [];
+    if (!response.ok) throw new Error('Secrets konnten nicht geladen werden.');
     return await response.json();
 };

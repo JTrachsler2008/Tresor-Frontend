@@ -58,7 +58,8 @@ const Users = ({loginValues}) => {
                             <td>{user.id}</td>
                             <td>{user.firstName} {user.lastName}</td>
                             <td>{user.email}</td>
-                            <td style={{fontFamily: 'monospace', fontSize: '0.7rem', maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>
+                            <td style={{fontFamily: 'monospace', fontSize: '0.7rem', maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'normal', wordBreak: 'break-all'
+                            }}>
                                 {user.password}
                             </td>
                             <td>
@@ -66,7 +67,7 @@ const Users = ({loginValues}) => {
                                     Editieren
                                 </button>
                                 <button onClick={() => handleDelete(user.id)} style={styles.btnDelete}>
-                                    Loschen
+                                    Löschen
                                 </button>
                             </td>
                         </tr>

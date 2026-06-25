@@ -25,12 +25,12 @@ const AllSecrets = ({loginValues}) => {
     }, []);
 
     const handleDelete = async (secretId) => {
-        if (!window.confirm(`Secret #${secretId} wirklich loschen?`)) return;
+        if (!window.confirm(`Secret #${secretId} wirklich löschen?`)) return;
         try {
             await deleteSecret(secretId);
             setSecrets(prev => prev.filter(s => s.id !== secretId));
         } catch (error) {
-            setErrorMessage('Loschen fehlgeschlagen: ' + error.message);
+            setErrorMessage('Löschen fehlgeschlagen: ' + error.message);
         }
     };
 
@@ -63,7 +63,7 @@ const AllSecrets = ({loginValues}) => {
                                 </td>
                                 <td>
                                     <button onClick={() => handleDelete(secret.id)} style={styles.btnDelete}>
-                                        Loschen
+                                        Löschen
                                     </button>
                                 </td>
                             </tr>

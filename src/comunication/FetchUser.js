@@ -12,11 +12,13 @@ const getApiUrl = () => {
     return `${protocol}://${host}${portPart}${path}`;
 };
 
-export const getUsers = async () => {
+const authHeader = (token) => token ? {'Authorization': `Bearer ${token}`} : {};
+
+export const getUsers = async (token) => {
     const API_URL = getApiUrl();
     const response = await fetch(`${API_URL}/users`, {
         method: 'GET',
-        headers: {'Accept': 'application/json'}
+        headers: {'Accept': 'application/json', ...authHeader(token)}
     });
     if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
@@ -25,11 +27,11 @@ export const getUsers = async () => {
     return await response.json();
 };
 
-export const getUserById = async (userId) => {
+export const getUserById = async (userId, token) => {
     const API_URL = getApiUrl();
     const response = await fetch(`${API_URL}/users/${userId}`, {
         method: 'GET',
-        headers: {'Accept': 'application/json'}
+        headers: {'Accept': 'application/json', ...authHeader(token)}
     });
     if (!response.ok) {
         throw new Error('User nicht gefunden.');
@@ -37,11 +39,11 @@ export const getUserById = async (userId) => {
     return await response.json();
 };
 
-export const putUser = async (userId, content) => {
+export const putUser = async (userId, content, token) => {
     const API_URL = getApiUrl();
     const response = await fetch(`${API_URL}/users/${userId}`, {
         method: 'PUT',
-        headers: {'Content-Type': 'application/json'},
+        headers: {'Content-Type': 'application/json', ...authHeader(token)},
         body: JSON.stringify({
             firstName: content.firstName,
             lastName: content.lastName,
@@ -56,11 +58,11 @@ export const putUser = async (userId, content) => {
     return await response.json();
 };
 
-export const deleteUser = async (userId) => {
+export const deleteUser = async (userId, token) => {
     const API_URL = getApiUrl();
     const response = await fetch(`${API_URL}/users/${userId}`, {
         method: 'DELETE',
-        headers: {'Accept': 'application/json'}
+        headers: {'Accept': 'application/json', ...authHeader(token)}
     });
     if (!response.ok) {
         throw new Error('User konnte nicht geloscht werden.');
@@ -78,7 +80,8 @@ export const postUser = async (content) => {
             lastName: content.lastName,
             email: content.email,
             password: content.password,
-            passwordConfirmation: content.passwordConfirmation
+            passwordConfirmation: content.passwordConfirmation,
+            recaptchaToken: content.recaptchaToken
         })
     });
     if (!response.ok) {
@@ -90,6 +93,66 @@ export const postUser = async (content) => {
         throw new Error(errorData.message || errorData.answer || 'Registrierung fehlgeschlagen.');
     }
     return await response.json();
+};
+
+export const postTwoFactorSetup = async (email, token) => {
+    const API_URL = getApiUrl();
+    const response = await fetch(`${API_URL}/users/2fa/setup`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', ...authHeader(token)},
+        body: JSON.stringify({email})
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || '2FA Setup fehlgeschlagen.');
+    return data;
+};
+
+export const postTwoFactorEnable = async (email, code, token) => {
+    const API_URL = getApiUrl();
+    const response = await fetch(`${API_URL}/users/2fa/enable`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', ...authHeader(token)},
+        body: JSON.stringify({email, code})
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || 'Ungültiger Code.');
+    return data;
+};
+
+export const postTwoFactorVerify = async (tempToken, code) => {
+    const API_URL = getApiUrl();
+    const response = await fetch(`${API_URL}/users/2fa/verify`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({tempToken, code})
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || 'Ungültiger Code.');
+    return data;
+};
+
+export const postForgotPassword = async (email) => {
+    const API_URL = getApiUrl();
+    const response = await fetch(`${API_URL}/users/forgot-password`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({email})
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || 'Fehler beim Senden der E-Mail.');
+    return data;
+};
+
+export const postResetPassword = async (token, newPassword) => {
+    const API_URL = getApiUrl();
+    const response = await fetch(`${API_URL}/users/reset-password`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({token, newPassword})
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || 'Fehler beim Zurücksetzen des Passworts.');
+    return data;
 };
 
 export const postUserLogin = async (content) => {

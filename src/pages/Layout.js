@@ -6,10 +6,11 @@ import {Outlet, Link, useNavigate} from "react-router-dom";
  */
 const Layout = ({loginValues, setLoginValues}) => {
     const isLoggedIn = !!loginValues.userId;
+    const isAdmin = loginValues.role === 'ROLE_ADMIN';
     const navigate = useNavigate();
 
     const handleLogout = () => {
-        setLoginValues({email: '', password: '', userId: null});
+        setLoginValues({email: '', password: '', userId: null, token: null, role: null});
         navigate('/');
     };
 
@@ -25,6 +26,9 @@ const Layout = ({loginValues, setLoginValues}) => {
                     <div style={styles.userBadge}>
                         <span style={styles.userDot}></span>
                         <span>{loginValues.email}</span>
+                        <span style={{...styles.roleBadge, background: isAdmin ? '#fdeaea' : '#eef4ff', color: isAdmin ? '#c0392b' : '#4a7fd4'}}>
+                            {isAdmin ? 'Admin' : 'User'}
+                        </span>
                     </div>
                 )}
 
@@ -46,15 +50,18 @@ const Layout = ({loginValues, setLoginValues}) => {
                             {!isLoggedIn && <li><Link to="/user/register" style={styles.dropLink}>Registrieren</Link></li>}
                             {!isLoggedIn && <li><Link to="/user/login" style={styles.dropLink}>Einloggen</Link></li>}
                             {isLoggedIn && (
+                                <li><Link to="/user/2fa-setup" style={styles.dropLink}>📱 2FA einrichten</Link></li>
+                            )}
+                            {isLoggedIn && (
                                 <li>
                                     <button onClick={handleLogout} style={styles.logoutBtn}>Ausloggen</button>
                                 </li>
                             )}
                         </ul>
                     </li>
-                    {isLoggedIn && (
+                    {isAdmin && (
                         <li style={styles.navItem}>
-                            <span style={styles.navLink}>Admin</span>
+                            <span style={{...styles.navLink, color: '#c0392b'}}>Admin</span>
                             <ul style={styles.dropdown}>
                                 <li><Link to="/user/users" style={styles.dropLink}>👥 Alle User</Link></li>
                                 <li><Link to="/user/add" style={styles.dropLink}>➕ User hinzufügen</Link></li>
@@ -88,6 +95,7 @@ const styles = {
     dropdown: {display: 'none', position: 'absolute', top: '2rem', right: 0, background: '#fff', border: '1px solid #e8eaf0', borderRadius: '10px', boxShadow: '0 4px 20px rgba(0,0,0,0.1)', padding: '0.4rem', listStyle: 'none', minWidth: '180px', zIndex: 10},
     dropLink: {display: 'block', padding: '0.45rem 0.8rem', color: '#1a1a2e', textDecoration: 'none', fontWeight: '500', fontSize: '0.88rem', borderRadius: '6px', whiteSpace: 'nowrap'},
     logoutBtn: {background: 'none', border: 'none', color: '#d94a4a', cursor: 'pointer', fontWeight: '600', fontSize: '0.88rem', padding: '0.45rem 0.8rem', width: '100%', textAlign: 'left', borderRadius: '6px'},
+    roleBadge: {fontSize: '0.72rem', fontWeight: '700', padding: '2px 7px', borderRadius: '10px', marginLeft: '4px'},
     divider: {height: '1px', background: '#eef0f5'},
     main: {maxWidth: '1100px', margin: '0 auto', padding: '2rem 1.5rem'},
 };

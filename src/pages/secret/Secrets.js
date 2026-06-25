@@ -124,7 +124,7 @@ const Secrets = ({loginValues}) => {
     useEffect(() => { fetchSecrets(); }, [loginValues]);
 
     const handleDelete = async (secretId) => {
-        if (!window.confirm('Secret wirklich loschen?')) return;
+        if (!window.confirm('Secret wirklich löschen?')) return;
         try {
             await deleteSecret(secretId);
             setSecrets(prev => prev.filter(s => s.id !== secretId));
@@ -157,7 +157,7 @@ const Secrets = ({loginValues}) => {
             {secrets.length === 0 && !errorMessage ? (
                 <div style={styles.emptyBox}>
                     <p style={styles.emptyText}>🔒 Noch keine Secrets vorhanden.</p>
-                    <p style={styles.emptyHint}>Erstellen Sie ein neues Secret uber das Menu oben.</p>
+                    <p style={styles.emptyHint}>Erstellen Sie ein neues Secret über das Menu oben.</p>
                 </div>
             ) : (
                 <div style={styles.grid}>
@@ -202,7 +202,7 @@ const Secrets = ({loginValues}) => {
                                         {!parsed && <p style={{color: '#888', fontSize: '0.85rem'}}>{secret.content}</p>}
                                         <div style={styles.actions}>
                                             <button style={styles.btnEdit} onClick={() => handleEditStart(secret)}>✏️ Editieren</button>
-                                            <button style={styles.btnDelete} onClick={() => handleDelete(secret.id)}>🗑️ Loschen</button>
+                                            <button style={styles.btnDelete} onClick={() => handleDelete(secret.id)}>🗑️ Löschen</button>
                                         </div>
                                     </>
                                 )}

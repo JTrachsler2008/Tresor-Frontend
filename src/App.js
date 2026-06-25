@@ -15,6 +15,10 @@ import NewCredential from "./pages/secret/NewCredential";
 import NewCreditCard from "./pages/secret/NewCreditCard";
 import NewNote from "./pages/secret/NewNote";
 import AllSecrets from "./pages/secret/AllSecrets";
+import ForgotPassword from "./pages/user/ForgotPassword";
+import ResetPassword from "./pages/user/ResetPassword";
+import TwoFactorSetup from "./pages/user/TwoFactorSetup";
+import OAuth2Callback from "./pages/user/OAuth2Callback";
 
 /**
  * App
@@ -25,6 +29,8 @@ function App() {
         email: "",
         password: "",
         userId: null,
+        token: null,
+        role: null,
     });
 
     return (
@@ -37,6 +43,10 @@ function App() {
                     <Route path="/user/register" element={<RegisterUser loginValues={loginValues} setLoginValues={setLoginValues}/>}/>
                     <Route path="/user/edit/:id" element={<EditUser loginValues={loginValues}/>}/>
                     <Route path="/user/add" element={<AddUser loginValues={loginValues}/>}/>
+                    <Route path="/user/forgot-password" element={<ForgotPassword/>}/>
+                    <Route path="/user/reset-password" element={<ResetPassword/>}/>
+                    <Route path="/user/2fa-setup" element={<TwoFactorSetup loginValues={loginValues}/>}/>
+                    <Route path="/oauth2/callback" element={<OAuth2Callback setLoginValues={setLoginValues}/>}/>
                     <Route path="/secret/secrets" element={<Secrets loginValues={loginValues}/>}/>
                     <Route path="/secret/newcredential" element={<NewCredential loginValues={loginValues}/>}/>
                     <Route path="/secret/newcreditcard" element={<NewCreditCard loginValues={loginValues}/>}/>
